@@ -1,0 +1,8 @@
+.env
+*.p8
+.streamlit/secrets.toml
+__pycache__/
+.DS_Store
+target/
+dbt_packages/
+logs/
