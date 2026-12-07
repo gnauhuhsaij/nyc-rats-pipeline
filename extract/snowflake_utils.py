@@ -22,7 +22,8 @@ def merge_dataframe(conn, df, target_table, key_columns):
         return
 
     df = df.drop_duplicates(subset=key_columns, keep="last")
-
+    df = df.dropna(subset=key_columns)
+    
     stage_table = f"{target_table}_STAGE"
     write_pandas(
         conn,
