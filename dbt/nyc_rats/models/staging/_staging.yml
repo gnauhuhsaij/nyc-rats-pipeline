@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_311__rat_complaints
+    description: One row per 311 rodent complaint, typed and cleaned.
+    columns:
+      - name: complaint_id
+        description: 311 unique_key.
+        data_tests: [unique, not_null]
+      - name: created_date
+        data_tests: [not_null]
+      - name: borough
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  ["MANHATTAN", "BROOKLYN", "QUEENS", "BRONX", "STATEN ISLAND"]
+
+  - name: stg_dohmh__rodent_inspections
+    description: One row per DOHMH initial rodent inspection.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [job_id, inspected_at]
+    columns:
+      - name: found_rat_activity
+        description: TRUE when the result is "Failed for Rat Activity" (with or without other reasons).
+
+  - name: stg_openmeteo__weather_daily
+    description: One row per day of Central Park weather.
+    columns:
+      - name: weather_date
+        data_tests: [unique, not_null]
+
+seeds:
+  - name: zip_population
+    description: NYC ZCTA population from ACS 2023 5-year (B01003).
+    columns:
+      - name: zip_code
+        data_tests: [unique, not_null]

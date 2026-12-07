@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    database: NYC_RATS
+    schema: RAW
+    description: Raw API data loaded by the Python extract scripts (all VARCHAR).
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: { count: 2, period: day }
+      error_after: { count: 7, period: day }
+    tables:
+      - name: rat_complaints_311
+        description: NYC 311 service requests with complaint_type = 'Rodent', 2020 onward.
+      - name: rodent_inspections
+        description: DOHMH initial rodent inspections, 2020 onward.
+      - name: weather_daily
+        description: Open-Meteo daily weather for Central Park.

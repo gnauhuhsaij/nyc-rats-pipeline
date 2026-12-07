@@ -1,0 +1,28 @@
+name: nyc_rats
+version: "1.0.0"
+profile: nyc_rats
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  nyc_rats:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  nyc_rats:
+    +schema: staging
+    zip_population:
+      +column_types:
+        zip_code: varchar
+        population: number

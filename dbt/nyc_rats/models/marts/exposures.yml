@@ -1,0 +1,15 @@
+version: 2
+
+exposures:
+  - name: nyc_rats_streamlit_app
+    label: NYC Rats Streamlit App
+    type: application
+    maturity: medium
+    url: http://localhost:8501
+    description: Interactive app comparing rodent complaints with weather and inspection results.
+    depends_on:
+      - ref('fct_daily_complaints_weather')
+      - ref('fct_zip_month')
+    owner:
+      name: Jiashu Huang
+      email: jiashuhuang2027@u.northwestern.edu
