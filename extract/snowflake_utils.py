@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 import snowflake.connector
 import os
+from snowflake.connector.pandas_tools import write_pandas
 
 load_dotenv()
 def get_connection():
@@ -14,6 +15,50 @@ def get_connection():
         authenticator="SNOWFLAKE_JWT"
     )
     return conn
+
+def merge_dataframe(conn, df, target_table, key_columns):
+    if df.empty:
+        print("No rows to load.")
+        return
+
+    df = df.drop_duplicates(subset=key_columns, keep="last")
+
+    stage_table = f"{target_table}_STAGE"
+    write_pandas(
+        conn,
+        df,
+        table_name=stage_table,
+        schema="RAW",
+        auto_create_table=True,
+        overwrite=True,
+        table_type="temporary",
+        quote_identifiers=False,
+    )
+
+    cols = list(df.columns)
+    non_key_cols = [c for c in cols if c not in key_columns]
+
+    on_clause = " AND ".join(f"t.{k} = s.{k}" for k in key_columns)
+    update_clause = ", ".join(f"t.{c} = s.{c}" for c in non_key_cols)
+    insert_cols = ", ".join(cols)
+    insert_vals = ", ".join(f"s.{c}" for c in cols)
+
+    sql = f"""
+        MERGE INTO RAW.{target_table} t
+        USING RAW.{stage_table} s
+        ON {on_clause}
+        WHEN MATCHED THEN UPDATE SET
+            {update_clause},
+            t._LOADED_AT = CURRENT_TIMESTAMP()
+        WHEN NOT MATCHED THEN INSERT ({insert_cols}, _LOADED_AT)
+            VALUES ({insert_vals}, CURRENT_TIMESTAMP())
+    """
+    with conn.cursor() as cur:
+        cur.execute(sql)
+        inserted, updated = cur.fetchone()
+
+    print(f"{target_table}: {inserted} inserted, {updated} updated")
+    return inserted, updated
 
 if __name__ == "__main__":
     connection = get_connection()
