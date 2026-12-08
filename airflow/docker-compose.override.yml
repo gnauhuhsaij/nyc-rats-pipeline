@@ -1,0 +1,11 @@
+# Mounts the repo's extract scripts and dbt project into the Airflow container,
+# so the DAG runs the same code as the repo (no copies inside airflow/).
+services:
+  scheduler:
+    volumes:
+      - ../extract:/usr/local/airflow/include/extract
+      - ../dbt:/usr/local/airflow/include/dbt
+    env_file:
+      - ../.env
+    environment:
+      SNOWFLAKE_PRIVATE_KEY_PATH: /usr/local/airflow/include/rsa_key.p8

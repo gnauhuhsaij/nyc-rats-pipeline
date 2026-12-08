@@ -53,3 +53,5 @@ if __name__ == "__main__":
 
     print(f"Wrote {OUTPUT}")
     print(f"{len(zips)} NYC ZIPs in data, {sum(z in population for z in zips)} with population")
+
+    
